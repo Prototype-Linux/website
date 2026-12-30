@@ -15,8 +15,9 @@ export default {
       if (!run) throw new Error("no runs found")
       const artifactApi = await fetch(base + "/actions/runs/" + run.id + "/artifacts")
       if (!artifactApi.ok) throw new Error("artifact fetch failed")
-      const artifact = (await artifactApi.json()).artifacts?.[0]
-      if (!artifact) throw new Error("no artifacts found")
+      const artifacts = (await artifactApi.json()).artifacts || []
+      const artifact = artifacts.find(a => a.name.endsWith(".iso"))
+      if (!artifact) throw new Error("no iso artifact found")
       this.runId = run.run_number
       this.commitId = run.head_sha.slice(0, 7)
       this.url = repoUrl + "/actions/runs/" + run.id + "/artifacts/" + artifact.id
